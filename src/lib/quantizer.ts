@@ -1,4 +1,4 @@
-import { rgbToLab, deltaE, nearest } from "./colorMath";
+import { rgbToLab, nearest } from "./colorMath";
 import { blank } from "./matrix";
 import type { FaceMatrix, Lab } from "@/types/cube";
 
@@ -7,28 +7,29 @@ export interface ImageParams { zoom: number; panX: number; panY: number; rotate:
 export const DEFAULT_PARAMS: ImageParams = { zoom: 1, panX: 0, panY: 0, rotate: 0, dither: false };
 const SS = 4;
 
-export function sample(img: Img, size: number, p: ImageParams): ImageData {
-  const big = size * SS;
+export function sample(img: Img, w: number, h: number, p: ImageParams, ss = SS): ImageData {
+  const bw = w * ss, bh = h * ss;
   const cv = document.createElement("canvas");
-  cv.width = cv.height = big;
+  cv.width = bw;
+  cv.height = bh;
   const g = cv.getContext("2d", { willReadFrequently: true })!;
   g.fillStyle = "#fff";
-  g.fillRect(0, 0, big, big);
+  g.fillRect(0, 0, bw, bh);
   g.imageSmoothingQuality = "high";
-  g.translate(big / 2 + (p.panX * big) / 2, big / 2 + (p.panY * big) / 2);
+  g.translate(bw / 2 + (p.panX * bw) / 2, bh / 2 + (p.panY * bh) / 2);
   g.rotate((p.rotate * Math.PI) / 180);
-  const s = (big / Math.min(img.width, img.height)) * p.zoom;
+  const s = Math.max(bw / img.width, bh / img.height) * p.zoom;
   g.drawImage(img, (-img.width * s) / 2, (-img.height * s) / 2, img.width * s, img.height * s);
-  const src = g.getImageData(0, 0, big, big).data;
-  const out = new ImageData(size, size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  const src = g.getImageData(0, 0, bw, bh).data;
+  const out = new ImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     for (let ch = 0; ch < 3; ch++) {
       let sum = 0;
-      for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++)
-        sum += src[(((y * SS + dy) * big) + x * SS + dx) * 4 + ch];
-      out.data[(y * size + x) * 4 + ch] = sum / (SS * SS);
+      for (let dy = 0; dy < ss; dy++) for (let dx = 0; dx < ss; dx++)
+        sum += src[((y * ss + dy) * bw + x * ss + dx) * 4 + ch];
+      out.data[(y * w + x) * 4 + ch] = sum / (ss * ss);
     }
-    out.data[(y * size + x) * 4 + 3] = 255;
+    out.data[(y * w + x) * 4 + 3] = 255;
   }
   return out;
 }
@@ -39,7 +40,7 @@ export const labGrid = (d: ImageData): Lab[] =>
 export function quantize(d: ImageData, palette: Lab[], dither: boolean): FaceMatrix {
   const { width: w, height: h } = d;
   const px = labGrid(d);
-  const out = blank(w);
+  const out = blank(w, h);
   const spread = (x: number, y: number, e: Lab, k: number) => {
     if (x < 0 || x >= w || y >= h) return;
     for (let i = 0; i < 3; i++) px[y * w + x][i] += e[i] * k;
@@ -55,8 +56,3 @@ export function quantize(d: ImageData, palette: Lab[], dither: boolean): FaceMat
   }
   return out;
 }
-
-export const meanError = (d: ImageData, m: FaceMatrix, palette: Lab[]): number => {
-  const px = labGrid(d);
-  return px.reduce((a, l, i) => a + deltaE(l, palette[m[Math.floor(i / d.width)][i % d.width]]), 0) / px.length;
-};

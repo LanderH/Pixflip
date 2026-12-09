@@ -1,9 +1,7 @@
 import { deltaE } from "./colorMath";
-import { labGrid } from "./quantizer";
 import type { Filament, Lab } from "@/types/cube";
 
-export function kmeans(d: ImageData, k: number, iters = 10): Lab[] {
-  const px = labGrid(d);
+export function kmeans(px: Lab[], k: number, iters = 10): Lab[] {
   const centers: Lab[] = [px[0]];
   while (centers.length < k) {
     let far = px[0], fd = -1;
@@ -32,6 +30,7 @@ export function matchFilaments(centers: Lab[], library: Filament[]): Filament[] 
   const used = new Set<string>();
   return centers.map((c) => {
     const free = library.filter((f) => !used.has(f.id));
+    if (!free.length) free.push(...library);
     const best = free.reduce((a, f) => (deltaE(c, f.lab) < deltaE(c, a.lab) ? f : a), free[0]);
     used.add(best.id);
     return best;

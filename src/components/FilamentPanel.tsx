@@ -12,7 +12,7 @@ export function FilamentPanel({ api }: { api: CubeApi }) {
       <ul className="space-y-1">
         {api.project.filaments.map((f, i) => (
           <li key={i} className={`flex items-center gap-2 rounded border px-2 py-1 text-xs ${api.brush === i ? "border-[var(--accent)]" : "border-[var(--border)]"}`}>
-            <button className="flex flex-1 items-center gap-2 text-left" onClick={() => { api.setBrush(i); api.setMode("paint"); }}>
+            <button className="flex flex-1 items-center gap-2 text-left" onClick={() => { api.setBrush(i); if (api.mode === "rotate") api.setMode("brush"); }}>
               <span className="h-4 w-4 rounded-sm border border-white/20" style={{ background: f.hex }} />
               {f.name}
             </button>
@@ -24,7 +24,7 @@ export function FilamentPanel({ api }: { api: CubeApi }) {
       </ul>
       {swapping !== null && (
         <div className="mt-2 grid grid-cols-8 gap-1 rounded border border-[var(--border)] bg-[var(--panelAlt)] p-2">
-          {api.library.map((f) => (
+          {api.available.map((f) => (
             <button key={f.id} title={f.name} onClick={() => { api.swapFilament(swapping, f); setSwapping(null); }}
               className="h-5 w-5 rounded-sm border border-white/20 hover:scale-125" style={{ background: f.hex }} />
           ))}

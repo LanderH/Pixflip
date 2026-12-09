@@ -2,7 +2,8 @@ export type FaceId = "front" | "back" | "left" | "right" | "top" | "bottom";
 export const FACE_IDS: FaceId[] = ["front", "back", "left", "right", "top", "bottom"];
 
 export interface GridConfig {
-  n: 2 | 3 | 4;
+  cols: number;
+  rows: number;
   mm: 20 | 25 | 30;
   r: 1 | 2 | 4;
 }

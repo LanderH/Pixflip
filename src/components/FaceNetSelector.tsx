@@ -10,7 +10,8 @@ function FaceCanvas({ m, filaments }: { m: FaceMatrix; filaments: Filament[] }) 
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!;
-    cv.width = cv.height = m.length;
+    cv.width = m[0].length;
+    cv.height = m.length;
     const g = cv.getContext("2d")!;
     m.forEach((row, r) => row.forEach((v, c) => { g.fillStyle = filaments[v]?.hex ?? "#000"; g.fillRect(c, r, 1, 1); }));
   }, [m, filaments]);
@@ -18,11 +19,12 @@ function FaceCanvas({ m, filaments }: { m: FaceMatrix; filaments: Filament[] }) 
 }
 
 export function FaceNetSelector({ api }: { api: CubeApi }) {
+  const { cols, rows } = api.project.grid;
   return (
-    <div className="relative mx-auto grid aspect-[4/3] w-full max-w-[260px] grid-cols-4 grid-rows-3 gap-0.5">
+    <div className="mx-auto grid w-full grid-cols-4 gap-0.5">
       {(Object.keys(NET) as FaceId[]).map((id) => (
-        <button key={id} onClick={() => api.selectFace(id)} title={id}
-          style={{ gridColumn: NET[id][0] + 1, gridRow: NET[id][1] + 1 }}
+        <button key={id} onClick={() => api.selectFace(id)} title={`Show ${id} side on every cube`}
+          style={{ gridColumn: NET[id][0] + 1, gridRow: NET[id][1] + 1, aspectRatio: `${cols} / ${rows}` }}
           className={`relative overflow-hidden border-2 ${api.face === id ? "border-[var(--accent)]" : "border-[var(--border)]"}`}>
           <FaceCanvas m={api.project.faces[id]} filaments={api.project.filaments} />
           <span className="absolute bottom-0 left-0 bg-black/60 px-1 font-mono text-[8px] uppercase">{id}</span>

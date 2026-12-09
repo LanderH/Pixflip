@@ -28,3 +28,47 @@ export const FILAMENTS: Filament[] = [
 ];
 
 export const DEFAULT_FILAMENT_IDS: string[] = ["white", "black", "red", "blue"];
+
+export interface Palette {
+  id: string;
+  name: string;
+  filaments: Filament[];
+}
+
+const PRIMARY_IDS = ["white", "black", "grey", "red", "orange", "yellow", "green", "blue"];
+
+const PASTEL: Filament[] = [
+  { id: "pastel-pink", name: "Pastel Pink", hex: "#F7C6D0", lab: [84.34, 18.9, 1.65] },
+  { id: "pastel-peach", name: "Pastel Peach", hex: "#FFD8B1", lab: [88.71, 8.09, 24.3] },
+  { id: "pastel-butter", name: "Pastel Butter", hex: "#FFF3B0", lab: [95.37, -5.75, 33.83] },
+  { id: "pastel-mint", name: "Pastel Mint", hex: "#BFEBD2", lab: [89.46, -19.03, 7.46] },
+  { id: "pastel-sky", name: "Pastel Sky", hex: "#BDE3F5", lab: [88.14, -8.5, -12.84] },
+  { id: "pastel-lavender", name: "Pastel Lavender", hex: "#CDBDF0", lab: [79.42, 15.45, -23.21] },
+  { id: "pastel-lilac", name: "Pastel Lilac", hex: "#E0C3E8", lab: [82.22, 16.75, -14.54] },
+  { id: "pastel-cream", name: "Pastel Cream", hex: "#FFF8E7", lab: [97.7, -0.5, 8.99] },
+  { id: "pastel-grey", name: "Pastel Grey", hex: "#D9DCDF", lab: [87.61, -0.46, -1.82] },
+  { id: "pastel-ivory", name: "Pastel Ivory", hex: "#FBFBF8", lab: [98.54, -0.52, 1.43] },
+];
+
+const EARTH: Filament[] = [
+  { id: "earth-skin-light", name: "Skin Light", hex: "#F1CDB0", lab: [84.74, 8.41, 19.15] },
+  { id: "earth-skin-medium", name: "Skin Medium", hex: "#D9A47F", lab: [71.44, 14.86, 26.79] },
+  { id: "earth-skin-tan", name: "Skin Tan", hex: "#B9825B", lab: [59.01, 16.67, 29.5] },
+  { id: "earth-skin-deep", name: "Skin Deep", hex: "#8D5A3B", lab: [43.2, 17.59, 26.43] },
+  { id: "earth-sand", name: "Sand", hex: "#D8C39A", lab: [79.59, 1.22, 23.34] },
+  { id: "earth-terracotta", name: "Terracotta", hex: "#C2643F", lab: [52.89, 34.58, 37.58] },
+  { id: "earth-olive", name: "Olive", hex: "#6E7A3A", lab: [48.93, -14.86, 33.22] },
+  { id: "earth-forest", name: "Forest", hex: "#2F5A3A", lab: [34.44, -22.95, 13.97] },
+  { id: "earth-brown", name: "Brown", hex: "#7A5230", lab: [38.53, 12.82, 26.49] },
+  { id: "earth-charcoal", name: "Charcoal", hex: "#3A3A3C", lab: [24.49, 0.46, -1.24] },
+];
+
+export const PALETTES: Palette[] = [
+  { id: "basic", name: "Basic PLA (24)", filaments: FILAMENTS },
+  { id: "primary", name: "Primary & Neutral", filaments: FILAMENTS.filter((f) => PRIMARY_IDS.includes(f.id)) },
+  { id: "pastel", name: "Pastel", filaments: PASTEL },
+  { id: "earth", name: "Earth & Skin", filaments: EARTH },
+];
+
+export const findFilament = (id: string): Filament | undefined =>
+  PALETTES.flatMap((p) => p.filaments).find((f) => f.id === id);

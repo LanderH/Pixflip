@@ -16,10 +16,10 @@ function save(blob: Blob, name: string) {
 
 export function ExportModal({ api, onClose }: { api: CubeApi; onClose: () => void }) {
   const { project } = api;
-  const { n, mm, r } = project.grid;
+  const { cols, rows, mm, r } = project.grid;
   const bom = useMemo(() => computeBom(project), [project]);
   const [busy, setBusy] = useState(false);
-  const name = `cubytel-${n}x${n}x${n}-${mm}mm-r${r}`;
+  const name = `cubytel-${cols}x${rows}-${mm}mm-r${r}`;
   const run = async (kind: "3mf" | "stl") => {
     setBusy(true);
     const objs = buildModel(project);

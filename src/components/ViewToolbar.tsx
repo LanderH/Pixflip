@@ -1,4 +1,4 @@
-import { Brush, Move3d } from "lucide-react";
+import { Brush, PaintBucket, RotateCw } from "lucide-react";
 import { PRESETS } from "@/config/presets";
 import type { CubeApi } from "@/hooks/useCubeProject";
 import { Btn } from "./ui";
@@ -6,8 +6,9 @@ import { Btn } from "./ui";
 export function ViewToolbar({ api }: { api: CubeApi }) {
   return (
     <div className="absolute left-3 top-3 flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--panel)]/90 p-1.5 backdrop-blur">
-      <Btn active={api.mode === "orbit"} onClick={() => api.setMode("orbit")}><Move3d size={13} /></Btn>
-      <Btn active={api.mode === "paint"} onClick={() => api.setMode("paint")}><Brush size={13} /></Btn>
+      <Btn title="Click a cube to rotate it" active={api.mode === "rotate"} onClick={() => api.setMode("rotate")}><RotateCw size={13} /></Btn>
+      <Btn title="Brush" active={api.mode === "brush"} onClick={() => api.setMode("brush")}><Brush size={13} /></Btn>
+      <Btn title="Paint bucket" active={api.mode === "bucket"} onClick={() => api.setMode("bucket")}><PaintBucket size={13} /></Btn>
       <label className="flex items-center gap-2 text-xs text-[var(--muted)]">
         Explode
         <input type="range" className="!w-24" min={0} max={1} step={0.02} value={api.explode} onChange={(e) => api.setExplode(+e.target.value)} />

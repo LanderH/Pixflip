@@ -37,3 +37,18 @@ export const Slider = ({ label, value, min, max, step, onChange }: {
 export const Btn = ({ active, className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) => (
   <button {...p} className={`rounded border border-[var(--border)] px-2.5 py-1 text-xs ${active ? "bg-[var(--accent)] text-black" : "bg-[var(--panelAlt)] hover:bg-[var(--border)]"} ${className}`} />
 );
+
+export function Stepper({ label, value, min, max, onChange }: {
+  label: string; value: number; min: number; max: number; onChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[11px] uppercase tracking-wider text-[var(--muted)]">{label}</span>
+      <div className="flex items-center overflow-hidden rounded border border-[var(--border)] bg-[var(--panelAlt)] font-mono text-xs">
+        <button className="px-2 py-1 hover:bg-[var(--border)]" onClick={() => onChange(Math.max(min, value - 1))}>-</button>
+        <span className="w-6 text-center">{value}</span>
+        <button className="px-2 py-1 hover:bg-[var(--border)]" onClick={() => onChange(Math.min(max, value + 1))}>+</button>
+      </div>
+    </div>
+  );
+}

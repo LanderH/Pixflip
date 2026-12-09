@@ -20,41 +20,27 @@ const BASES: Record<FaceId, FaceBasis> = {
 
 export const faceBasis = (f: FaceId): FaceBasis => BASES[f];
 
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+// x: column left to right, y: row top to bottom; wall centered at the origin.
+export const cubeCenter = (grid: GridConfig, x: number, y: number): Vec3 => [
+  (x - (grid.cols - 1) / 2) * grid.mm,
+  ((grid.rows - 1) / 2 - y) * grid.mm,
+  0,
+];
 
-export function cellCenter(face: FaceId, row: number, col: number, size: number, totalMm: number): Vec3 {
+export function cellInfo(
+  grid: GridConfig, row: number, col: number,
+): { x: number; y: number; subRow: number; subCol: number } {
+  const { r } = grid;
+  return { x: Math.floor(col / r), y: Math.floor(row / r), subRow: row % r, subCol: col % r };
+}
+
+// Center of an image pixel on its cube's outer face plane.
+export function tileCenter(face: FaceId, grid: GridConfig, row: number, col: number): Vec3 {
   const { normal, u, v } = BASES[face];
-  const h = totalMm / 2;
-  const su = ((col + 0.5) / size - 0.5) * totalMm;
-  const sv = ((row + 0.5) / size - 0.5) * totalMm;
-  return [0, 1, 2].map((i) => normal[i] * h + u[i] * su + v[i] * sv) as Vec3;
-}
-
-// Null when the point lies more than half a pixel outside the face.
-export function pointToCell(
-  face: FaceId, point: Vec3, size: number, totalMm: number,
-): { row: number; col: number } | null {
-  const { u, v } = BASES[face];
-  const toIdx = (axis: Vec3) => (dot(point, axis) / totalMm + 0.5) * size;
-  const c = toIdx(u);
-  const r = toIdx(v);
-  if (c < -0.5 || r < -0.5 || c > size + 0.5 || r > size + 0.5) return null;
-  const clamp = (x: number) => Math.min(size - 1, Math.max(0, Math.floor(x)));
-  return { row: clamp(r), col: clamp(c) };
-}
-
-export function faceOfNormal(normal: Vec3): FaceId {
-  const a = normal.map(Math.abs);
-  if (a[0] >= a[1] && a[0] >= a[2]) return normal[0] >= 0 ? "right" : "left";
-  if (a[1] >= a[2]) return normal[1] >= 0 ? "top" : "bottom";
-  return normal[2] >= 0 ? "front" : "back";
-}
-
-export function cubeOfCell(
-  face: FaceId, row: number, col: number, grid: GridConfig,
-): { cube: Vec3; subRow: number; subCol: number } {
-  const { n, mm, r } = grid;
-  const p = cellCenter(face, row, col, n * r, n * mm);
-  const idx = (x: number) => Math.min(n - 1, Math.max(0, Math.floor((x + (n * mm) / 2) / mm)));
-  return { cube: [idx(p[0]), idx(p[1]), idx(p[2])], subRow: row % r, subCol: col % r };
+  const { mm, r } = grid;
+  const { x, y, subRow, subCol } = cellInfo(grid, row, col);
+  const c = cubeCenter(grid, x, y);
+  const su = ((subCol + 0.5) / r - 0.5) * mm;
+  const sv = ((subRow + 0.5) / r - 0.5) * mm;
+  return [0, 1, 2].map((i) => c[i] + normal[i] * (mm / 2) + u[i] * su + v[i] * sv) as Vec3;
 }
