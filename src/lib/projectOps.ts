@@ -1,7 +1,7 @@
 import { PALETTES } from "@/config/filaments";
 import { clampMatrix, floodFill, resample } from "./matrix";
-import { kmeans, matchFilaments } from "./palette";
-import { labGrid, quantize, sample, type ImageParams, type Img } from "./quantizer";
+import { matchFilaments, selectFilaments } from "./palette";
+import { labGrid, quantizeImage, sample, type ImageParams, type Img } from "./quantizer";
 import { FACE_IDS, type CubeProject, type FaceId, type Filament, type GridConfig } from "@/types/cube";
 
 export interface Source { img: Img; params: ImageParams }
@@ -20,7 +20,7 @@ export function renderFaces(project: CubeProject, sources: Sources, only: FaceId
   const faces = { ...project.faces };
   for (const id of only) {
     const s = sources[id];
-    if (s) faces[id] = quantize(sample(s.img, w, h, s.params), labs, s.params.dither);
+    if (s) faces[id] = quantizeImage(s.img, w, h, s.params, labs);
   }
   return { ...project, faces };
 }
@@ -32,9 +32,9 @@ export function resizeProject(project: CubeProject, grid: GridConfig, sources: S
 }
 
 function paletteFrom(sources: Sources, k: number, available: Filament[], grid: GridConfig): Filament[] {
-  const sw = 24, sh = Math.max(4, Math.round((24 * grid.rows) / grid.cols));
-  const px = FACE_IDS.flatMap((id) => (sources[id] ? labGrid(sample(sources[id]!.img, sw, sh, sources[id]!.params, 2)) : []));
-  return matchFilaments(kmeans(px, k), available);
+  const sw = 96, sh = Math.max(8, Math.round((96 * grid.rows) / grid.cols));
+  const px = FACE_IDS.flatMap((id) => (sources[id] ? labGrid(sample(sources[id]!.img, sw, sh, sources[id]!.params, 1)) : []));
+  return selectFilaments(px, k, available);
 }
 
 export function refit(project: CubeProject, sources: Sources, available: Filament[], k: number): CubeProject {

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { InstancedMesh, Quaternion } from "three";
 import type { CubeApi } from "@/hooks/useCubeProject";
-import { faceQuat, writeColors, writeLayout } from "@/lib/instanceLayout";
+import { faceQuat, flush, writeColors, writeCube, writeLayout } from "@/lib/instanceLayout";
 import { FACE_IDS } from "@/types/cube";
 
 export function CubeAssembly({ api }: { api: CubeApi }) {
@@ -17,15 +17,22 @@ export function CubeAssembly({ api }: { api: CubeApi }) {
   useLayoutEffect(() => {
     if (cur.current.length !== targets.length) cur.current = targets.map((q) => q.clone());
     writeColors(chassis.current!, tiles.current!, project);
-    writeLayout(chassis.current!, tiles.current!, project, cur.current, explode);
-  }, [project, explode, targets]);
+  }, [project]);
+
+  useLayoutEffect(() => {
+    if (cur.current.length !== targets.length) cur.current = targets.map((q) => q.clone());
+    writeLayout(chassis.current!, tiles.current!, project.grid, cur.current, explode);
+  }, [project.grid, explode, targets, project.faces]);
 
   useFrame(() => {
     let moving = false;
     cur.current.forEach((q, i) => {
-      if (q.angleTo(targets[i]) > 0.002) { q.rotateTowards(targets[i], 0.22); moving = true; }
+      if (q.angleTo(targets[i]) < 0.002) return;
+      q.rotateTowards(targets[i], 0.22);
+      writeCube(chassis.current!, tiles.current!, project.grid, i % cols, Math.floor(i / cols), q, explode);
+      moving = true;
     });
-    if (moving) writeLayout(chassis.current!, tiles.current!, project, cur.current, explode);
+    if (moving) flush(chassis.current!, tiles.current!);
   });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {

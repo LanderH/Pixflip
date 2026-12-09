@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { PALETTES } from "@/config/filaments";
+import { MAX_CELLS } from "@/config/physical";
 import { PRESETS } from "@/config/presets";
 import { hexToLab } from "@/lib/colorMath";
 import { DEFAULT_PARAMS, type ImageParams, type Img } from "@/lib/quantizer";
@@ -41,12 +42,20 @@ export function useCubeProject() {
   const setGrid = (patch: Partial<GridConfig>) => {
     const grid = { ...s.project.grid, ...patch };
     setShown(Array(grid.cols * grid.rows).fill(face));
+    setSnap((n) => n + 1);
     setS(({ project, sources }) => ({ sources, project: resizeProject(project, grid, sources) }));
   };
 
   const setImage = (img: Img) => {
+    const first = Object.keys(s.sources).length === 0;
+    const k = first ? Math.max(maxColors, 8) : maxColors;
+    const { grid } = s.project;
+    const next = first ? { ...grid, rows: Math.min(MAX_CELLS, Math.max(1, Math.round((grid.cols * img.height) / img.width))) } : grid;
     const sources = { ...s.sources, [face]: { img, params: DEFAULT_PARAMS } };
-    setS(({ project }) => ({ sources, project: refit(project, sources, available, maxColors) }));
+    setShown(Array(next.cols * next.rows).fill(face));
+    setSnap((n) => n + 1);
+    setS(({ project }) => ({ sources, project: refit(resizeProject(project, next, {}), sources, available, k) }));
+    setMax(k);
     setBrush(0);
   };
 

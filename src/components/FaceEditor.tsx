@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CubeApi } from "@/hooks/useCubeProject";
-import { sample } from "@/lib/quantizer";
-
-const PX = 8;
+import { drawCropped } from "@/lib/quantizer";
 
 export function FaceEditor({ api }: { api: CubeApi }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -11,7 +9,7 @@ export function FaceEditor({ api }: { api: CubeApi }) {
   const { project, face, mode } = api;
   const { cols, rows, r } = project.grid;
   const m = project.faces[face];
-  const w = m[0].length, h = m.length, cell = 12;
+  const w = m[0].length, h = m.length, cell = Math.max(3, Math.floor(480 / w));
   const src = api.sources[face];
   const x0 = src ? split * w * cell : 0;
 
@@ -20,11 +18,9 @@ export function FaceEditor({ api }: { api: CubeApi }) {
     const g = cv.getContext("2d")!;
     g.imageSmoothingEnabled = false;
     if (src) {
-      const d = sample(src.img, w * PX, h * PX, src.params, 1);
-      const tmp = document.createElement("canvas");
-      tmp.width = d.width; tmp.height = d.height;
-      tmp.getContext("2d")!.putImageData(d, 0, 0);
-      g.drawImage(tmp, 0, 0, w * cell, h * cell);
+      g.imageSmoothingEnabled = true;
+      drawCropped(g, src.img, w * cell, h * cell, src.params);
+      g.imageSmoothingEnabled = false;
     }
     m.forEach((row, ri) => row.forEach((v, ci) => {
       if (ci * cell + cell <= x0) return;

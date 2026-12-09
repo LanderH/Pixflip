@@ -11,7 +11,7 @@ export function TopBar({ api, onExport }: { api: CubeApi; onExport: () => void }
       <Stepper label="Cols" value={grid.cols} min={1} max={MAX_CELLS} onChange={(cols) => api.setGrid({ cols })} />
       <Stepper label="Rows" value={grid.rows} min={1} max={MAX_CELLS} onChange={(rows) => api.setGrid({ rows })} />
       <Seg label="Cube" value={grid.mm} options={GRID_OPTIONS.mm} unit="mm" onChange={(mm) => api.setGrid({ mm })} />
-      <Seg label="Sub-px" value={grid.r} options={GRID_OPTIONS.r} onChange={(r) => api.setGrid({ r })} />
+      <Seg label="Px/cube" value={grid.r} options={GRID_OPTIONS.r} onChange={(r) => api.setGrid({ r })} />
       <span className="font-mono text-[11px] text-[var(--muted)]">{grid.cols * grid.rows} cubes</span>
       <button onClick={onExport}
         className="ml-auto flex items-center gap-2 rounded bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-black hover:brightness-110">

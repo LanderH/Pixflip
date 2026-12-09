@@ -13,10 +13,12 @@ export interface Bom {
 export function meshVolume({ vertices: v, triangles: t }: MeshData): number {
   let vol = 0;
   for (let i = 0; i < t.length; i += 3) {
-    const [a, b, c] = [t[i], t[i + 1], t[i + 2]].map((k) => [v[k * 3], v[k * 3 + 1], v[k * 3 + 2]]);
-    vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    const a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3;
+    vol += v[a] * (v[b + 1] * v[c + 2] - v[b + 2] * v[c + 1])
+      - v[a + 1] * (v[b] * v[c + 2] - v[b + 2] * v[c])
+      + v[a + 2] * (v[b] * v[c + 1] - v[b + 1] * v[c]);
   }
-  return Math.abs(vol);
+  return Math.abs(vol / 6);
 }
 
 export function computeBom(project: CubeProject): Bom {

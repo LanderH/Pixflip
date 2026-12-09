@@ -5,7 +5,7 @@ export interface GridConfig {
   cols: number;
   rows: number;
   mm: 20 | 25 | 30;
-  r: 1 | 2 | 4;
+  r: number;
 }
 
 export type Lab = [number, number, number];
