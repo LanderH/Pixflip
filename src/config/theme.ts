@@ -7,13 +7,9 @@ export const THEME = {
     text: "#E6E8EB",
     muted: "#8A929B",
     accent: "#FF6A13",
-    accentHover: "#FF8A3D",
-    danger: "#E5484D",
-    ok: "#3DBE7A",
   },
   fonts: {
     sans: "Inter, system-ui, sans-serif",
-    mono: "JetBrains Mono, ui-monospace, monospace",
   },
   viewport: {
     background: "#0A0B0D",
@@ -27,5 +23,3 @@ export const THEME = {
     },
   },
 } as const;
-
-export type Theme = typeof THEME;

@@ -6,6 +6,7 @@ export const PHYSICAL = {
   magnetsPerCube: 6,
   filamentDensityGcm3: 1.24,
   infill: 0.15,
+  chassisShellFill: 0.25,
   chassisColor: "#d9d9d6",
 } as const;
 export const GRID_OPTIONS = { mm: [20, 25, 30], r: [1, 2, 4, 8, 12, 16] } as const;

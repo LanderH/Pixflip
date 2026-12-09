@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { X, Magnet } from "lucide-react";
+import { PHYSICAL } from "@/config/physical";
 import { computeBom } from "@/lib/bom";
 import { buildModel } from "@/lib/meshBuilder";
 import { export3mf, exportStl } from "@/lib/exporter3mf";
@@ -17,13 +18,14 @@ function save(blob: Blob, name: string) {
 export function ExportModal({ api, onClose }: { api: CubeApi; onClose: () => void }) {
   const { project } = api;
   const { cols, rows, mm, r } = project.grid;
-  const bom = useMemo(() => computeBom(project), [project]);
+  const model = useMemo(() => buildModel(project), [project]);
+  const bom = useMemo(() => computeBom(project, model), [project, model]);
   const [busy, setBusy] = useState(false);
   const name = `cubytel-${cols}x${rows}-${mm}mm-r${r}`;
   const run = async (kind: "3mf" | "stl") => {
     setBusy(true);
-    const objs = buildModel(project);
-    save(kind === "3mf" ? await export3mf(objs, name) : exportStl(objs), `${name}.${kind}`);
+    await new Promise((resolve) => setTimeout(resolve));
+    save(kind === "3mf" ? await export3mf(model, name) : exportStl(model), `${name}.${kind}`);
     setBusy(false);
   };
   return (
@@ -35,7 +37,7 @@ export function ExportModal({ api, onClose }: { api: CubeApi; onClose: () => voi
         </div>
         <dl className="space-y-1.5 font-mono text-xs">
           <Row k="Printed cubes" v={`${bom.cubes} × ${mm}mm`} />
-          <Row k="Magnets 6×2mm" v={String(bom.magnets)} icon />
+          <Row k={`Magnets ${PHYSICAL.magnetDiameterMm}×${PHYSICAL.magnetThicknessMm}mm`} v={String(bom.magnets)} icon />
           <Row k="Chassis (neutral)" v={`${bom.chassisGrams.toFixed(1)} g`} />
           {bom.spools.map((s) => <Row key={s.name} k={s.name} v={`${s.grams.toFixed(1)} g`} color={s.hex} />)}
           <Row k="Total filament" v={`${bom.totalGrams.toFixed(1)} g`} bold />

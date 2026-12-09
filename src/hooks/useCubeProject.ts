@@ -5,9 +5,8 @@ import { MAX_CELLS } from "@/config/physical";
 import { PRESETS } from "@/config/presets";
 import { hexToLab } from "@/lib/colorMath";
 import { DEFAULT_PARAMS, type ImageParams, type Img } from "@/lib/quantizer";
-import {
-  DEFAULT_GRID, availableFilaments, dims, paintCell, refit, renderFaces, resizeProject, type Sources,
-} from "@/lib/projectOps";
+import { cubeCount, dims } from "@/lib/faceMapping";
+import { DEFAULT_GRID, availableFilaments, paintCell, refit, renderFaces, resizeProject, type Sources } from "@/lib/projectOps";
 import type { CubeProject, FaceId, Filament, GridConfig } from "@/types/cube";
 
 export type Mode = "rotate" | "brush" | "bucket";
@@ -22,7 +21,7 @@ const fromPreset = (i: number, grid: GridConfig): CubeProject => {
 export function useCubeProject() {
   const [s, setS] = useState<{ project: CubeProject; sources: Sources }>(() => ({ project: fromPreset(0, DEFAULT_GRID), sources: {} }));
   const [face, setFace] = useState<FaceId>("front");
-  const [shown, setShown] = useState<FaceId[]>(() => Array(DEFAULT_GRID.cols * DEFAULT_GRID.rows).fill("front"));
+  const [shown, setShown] = useState<FaceId[]>(() => Array(cubeCount(DEFAULT_GRID)).fill("front"));
   const [snap, setSnap] = useState(0);
   const [maxColors, setMax] = useState(4);
   const [brush, setBrush] = useState(0);
@@ -36,13 +35,13 @@ export function useCubeProject() {
   const refitWith = (avail: Filament[], k = maxColors) =>
     setS(({ project, sources }) => ({ sources, project: refit(project, sources, avail, k) }));
 
-  const selectFace = (f: FaceId) => { setFace(f); setShown((a) => a.map(() => f)); setSnap((n) => n + 1); };
+  const showAll = (f: FaceId, grid: GridConfig) => { setShown(Array(cubeCount(grid)).fill(f)); setSnap((n) => n + 1); };
+  const selectFace = (f: FaceId) => { setFace(f); showAll(f, s.project.grid); };
   const rotateCube = (i: number) => setShown((a) => a.map((v, j) => (j === i ? TURN[v] : v)));
 
   const setGrid = (patch: Partial<GridConfig>) => {
     const grid = { ...s.project.grid, ...patch };
-    setShown(Array(grid.cols * grid.rows).fill(face));
-    setSnap((n) => n + 1);
+    showAll(face, grid);
     setS(({ project, sources }) => ({ sources, project: resizeProject(project, grid, sources) }));
   };
 
@@ -52,8 +51,7 @@ export function useCubeProject() {
     const { grid } = s.project;
     const next = first ? { ...grid, rows: Math.min(MAX_CELLS, Math.max(1, Math.round((grid.cols * img.height) / img.width))) } : grid;
     const sources = { ...s.sources, [face]: { img, params: DEFAULT_PARAMS } };
-    setShown(Array(next.cols * next.rows).fill(face));
-    setSnap((n) => n + 1);
+    showAll(face, next);
     setS(({ project }) => ({ sources, project: refit(resizeProject(project, next, {}), sources, available, k) }));
     setMax(k);
     setBrush(0);

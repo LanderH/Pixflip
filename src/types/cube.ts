@@ -1,5 +1,7 @@
 export type FaceId = "front" | "back" | "left" | "right" | "top" | "bottom";
 export const FACE_IDS: FaceId[] = ["front", "back", "left", "right", "top", "bottom"];
+export const mapFaces = <T,>(fn: (id: FaceId, i: number) => T) =>
+  Object.fromEntries(FACE_IDS.map((id, i) => [id, fn(id, i)])) as Record<FaceId, T>;
 
 export interface GridConfig {
   cols: number;

@@ -27,20 +27,11 @@ export const cubeCenter = (grid: GridConfig, x: number, y: number): Vec3 => [
   0,
 ];
 
-export function cellInfo(
-  grid: GridConfig, row: number, col: number,
-): { x: number; y: number; subRow: number; subCol: number } {
-  const { r } = grid;
-  return { x: Math.floor(col / r), y: Math.floor(row / r), subRow: row % r, subCol: col % r };
-}
+export const dims = (g: GridConfig) => ({ w: g.cols * g.r, h: g.rows * g.r });
+export const cubeCount = (g: GridConfig) => g.cols * g.rows;
 
-// Center of an image pixel on its cube's outer face plane.
-export function tileCenter(face: FaceId, grid: GridConfig, row: number, col: number): Vec3 {
-  const { normal, u, v } = BASES[face];
-  const { mm, r } = grid;
-  const { x, y, subRow, subCol } = cellInfo(grid, row, col);
-  const c = cubeCenter(grid, x, y);
-  const su = ((subCol + 0.5) / r - 0.5) * mm;
-  const sv = ((subRow + 0.5) / r - 0.5) * mm;
-  return [0, 1, 2].map((i) => c[i] + normal[i] * (mm / 2) + u[i] * su + v[i] * sv) as Vec3;
+// Exploded world position of a cube; z stays put.
+export function explodedCenter(grid: GridConfig, x: number, y: number, explode: number): Vec3 {
+  const [cx, cy] = cubeCenter(grid, x, y);
+  return [cx * (1 + explode), cy * (1 + explode), 0];
 }

@@ -1,7 +1,7 @@
 import type { CubeProject, FaceId, GridConfig, MeshData, MeshObject } from "@/types/cube";
 import { FACE_IDS } from "@/types/cube";
 import { PHYSICAL } from "@/config/physical";
-import { cubeCenter, faceBasis, type Vec3 } from "@/lib/faceMapping";
+import { explodedCenter, faceBasis, type Vec3 } from "@/lib/faceMapping";
 import { addBox } from "@/lib/meshUtils";
 import { mergeBlock, type TileRect } from "@/lib/tileRects";
 
@@ -17,12 +17,6 @@ interface Box {
   hi: Vec3;
 }
 
-// Exploded world position of a cube; z stays put.
-function placed(grid: GridConfig, x: number, y: number, explode: number): Vec3 {
-  const [cx, cy] = cubeCenter(grid, x, y);
-  return [cx * (1 + explode), cy * (1 + explode), 0];
-}
-
 const offset = (b: Box, c: Vec3): Box => ({
   lo: b.lo.map((v, k) => v + c[k]) as Vec3,
   hi: b.hi.map((v, k) => v + c[k]) as Vec3,
@@ -33,7 +27,7 @@ export function buildChassis(grid: GridConfig, explode = 0): MeshObject {
   const h = grid.mm / 2 - G - T;
   const core: Box = { lo: [-h, -h, -h], hi: [h, h, h] };
   for (let y = 0; y < grid.rows; y++) for (let x = 0; x < grid.cols; x++) {
-    const b = offset(core, placed(grid, x, y, explode));
+    const b = offset(core, explodedCenter(grid, x, y, explode));
     addBox(mesh, b.lo, b.hi);
   }
   return { name: "chassis", color: PHYSICAL.chassisColor, mesh };
@@ -70,7 +64,7 @@ export function buildTiles(project: CubeProject, explode = 0): MeshObject[] {
   const meshes = filaments.map((): MeshData => ({ vertices: [], triangles: [] }));
   for (const face of FACE_IDS) {
     for (let y = 0; y < grid.rows; y++) for (let x = 0; x < grid.cols; x++) {
-      const c = placed(grid, x, y, explode);
+      const c = explodedCenter(grid, x, y, explode);
       for (const t of mergeBlock(faces[face], grid.r, x, y)) {
         const mesh = meshes[t.f];
         if (!mesh) continue;

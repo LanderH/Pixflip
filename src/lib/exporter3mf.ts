@@ -16,8 +16,6 @@ const RELS = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
 </Relationships>`;
 
-const displayColor = (hex: string) => `${hex.toUpperCase()}FF`;
-
 function modelXml(objects: MeshObject[], title: string): string {
   const meshes = toZUp(objects.map((o) => o.mesh));
   const assemblyId = objects.length + 2;
@@ -30,7 +28,7 @@ function modelXml(objects: MeshObject[], title: string): string {
     for (let j = 0; j < t.length; j += 3) s += `<triangle v1="${t[j]}" v2="${t[j + 1]}" v3="${t[j + 2]}"/>`;
     return s + "</triangles></mesh>\n</object>";
   });
-  const bases = objects.map((o) => `<base name="${esc(o.name)}" displaycolor="${displayColor(o.color)}"/>`);
+  const bases = objects.map((o) => `<base name="${esc(o.name)}" displaycolor="${o.color.toUpperCase()}FF"/>`);
   const comps = objects.map((_, i) => `<component objectid="${i + 2}"/>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">

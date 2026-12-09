@@ -4,8 +4,9 @@ import { Btn, Slider } from "./ui";
 
 function load(file: File, done: (img: HTMLImageElement) => void) {
   const img = new Image();
-  img.onload = () => done(img);
-  img.src = URL.createObjectURL(file);
+  const url = URL.createObjectURL(file);
+  img.onload = () => { done(img); URL.revokeObjectURL(url); };
+  img.src = url;
 }
 
 export function ImageControls({ api }: { api: CubeApi }) {

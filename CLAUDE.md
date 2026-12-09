@@ -5,7 +5,7 @@ Web app: map images onto a 3D grid of magnetic cubes, quantize to printer filame
 ## Rules (permanent)
 1. **150-line limit:** every file stays under 150 lines. Split helpers instead of growing files. `npm run lines` checks it.
 2. **Data-driven config:** theme tokens, filament libraries, physical dimensions and sample patterns live in `src/config/`.
-3. **Pure logic layer:** 3D geometry, CIELAB math, quantization and `.3MF` XML packaging live in React-free TypeScript in `src/lib/`.
+3. **Logic layer:** 3D geometry, CIELAB math, quantization and `.3MF` XML packaging live in React-free TypeScript in `src/lib/`. Two files there touch the browser on purpose: `quantizer.ts` (canvas rasterising) and `instanceLayout.ts` (three.js buffers). Everything else stays DOM-free.
 4. **Minimal stack:** only `next`, `react`, `three`, `@react-three/fiber`, `@react-three/drei`, `jszip`, `lucide-react`, Tailwind CSS. No Shadcn/Radix, no state libraries.
 5. **No boilerplate:** strict TypeScript, no dead code, no verbose comments, no landing page.
 6. **Subagent routing:**
@@ -21,3 +21,7 @@ Web app: map images onto a 3D grid of magnetic cubes, quantize to printer filame
 
 ## Layout
 `src/types` shared types, `src/config` data, `src/lib` pure logic, `src/hooks/useCubeProject.ts` the only state hook, `src/components` UI, `src/app` Next shell.
+- Two builders render the same model and must stay in step: `meshBuilder.ts` (print geometry: merged rects, chassis inset by `tileMm`, edge strips owned by Y > Z > X) and `instanceLayout.ts` (viewport preview: one box per pixel). Shared pieces live in `faceMapping.ts` (`faceBasis`, `cubeCenter`, `explodedCenter`, `dims`, `cubeCount`). Change both when the tile layout changes.
+- Tile instance index is `tileIndex(face,row,col,w,h)` in `instanceLayout.ts`; its inverse is `tileAt`.
+- `TURN` in the hook is the rotate-click order: front, right, back, left, top, bottom.
+- Local `useState` in UI components is fine for view-only state; project data lives only in `useCubeProject`.

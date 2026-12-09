@@ -19,8 +19,10 @@ export function drawCropped(g: CanvasRenderingContext2D, img: Img, W: number, H:
   g.restore();
 }
 
+let scratch: HTMLCanvasElement | undefined;
+
 function raw(img: Img, W: number, H: number, p: ImageParams): ImageData {
-  const cv = document.createElement("canvas");
+  const cv = (scratch ??= document.createElement("canvas"));
   cv.width = W;
   cv.height = H;
   const g = cv.getContext("2d", { willReadFrequently: true })!;
@@ -79,7 +81,7 @@ function vote(img: Img, w: number, h: number, p: ImageParams, palette: Lab[]): F
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     tally.fill(0);
     for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) tally[pick(((y * SS + dy) * w * SS + x * SS + dx) * 4)]++;
-    out[y][x] = tally.indexOf(Math.max(...tally));
+    out[y][x] = tally.reduce((best, n, i) => (n > tally[best] ? i : best), 0);
   }
   return out;
 }

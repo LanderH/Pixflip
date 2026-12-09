@@ -1,6 +1,6 @@
 import { PHYSICAL } from "@/config/physical";
-import { buildModel } from "./meshBuilder";
-import type { CubeProject, MeshData } from "@/types/cube";
+import { cubeCount } from "./faceMapping";
+import type { CubeProject, MeshData, MeshObject } from "@/types/cube";
 
 export interface Bom {
   cubes: number;
@@ -21,11 +21,11 @@ export function meshVolume({ vertices: v, triangles: t }: MeshData): number {
   return Math.abs(vol / 6);
 }
 
-export function computeBom(project: CubeProject): Bom {
-  const cubes = project.grid.cols * project.grid.rows;
-  const [chassis, ...tiles] = buildModel(project);
+export function computeBom(project: CubeProject, model: MeshObject[]): Bom {
+  const cubes = cubeCount(project.grid);
+  const [chassis, ...tiles] = model;
   const grams = (mm3: number, fill: number) => (mm3 / 1000) * PHYSICAL.filamentDensityGcm3 * fill;
-  const chassisGrams = grams(meshVolume(chassis.mesh), PHYSICAL.infill + 0.25);
+  const chassisGrams = grams(meshVolume(chassis.mesh), PHYSICAL.infill + PHYSICAL.chassisShellFill);
   const spools = tiles.map((o) => ({ name: o.name, hex: o.color, grams: grams(meshVolume(o.mesh), 1) }));
   return { cubes, magnets: cubes * PHYSICAL.magnetsPerCube, chassisGrams, spools, totalGrams: chassisGrams + spools.reduce((a, s) => a + s.grams, 0) };
 }

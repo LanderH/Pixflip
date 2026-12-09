@@ -1,15 +1,13 @@
 import { PALETTES } from "@/config/filaments";
-import { clampMatrix, floodFill, resample } from "./matrix";
+import { dims } from "./faceMapping";
+import { clampMatrix, floodFill, resample, setCell } from "./matrix";
 import { matchFilaments, selectFilaments } from "./palette";
 import { labGrid, quantizeImage, sample, type ImageParams, type Img } from "./quantizer";
-import { FACE_IDS, type CubeProject, type FaceId, type Filament, type GridConfig } from "@/types/cube";
+import { FACE_IDS, mapFaces, type CubeProject, type FaceId, type Filament, type GridConfig } from "@/types/cube";
 
 export interface Source { img: Img; params: ImageParams }
 export type Sources = Partial<Record<FaceId, Source>>;
 export const DEFAULT_GRID: GridConfig = { cols: 3, rows: 3, mm: 25, r: 2 };
-
-export const dims = (g: GridConfig) => ({ w: g.cols * g.r, h: g.rows * g.r });
-export const cubeCount = (g: GridConfig) => g.cols * g.rows;
 
 export const availableFilaments = (paletteId: string, custom: Filament[], disabled: string[]): Filament[] =>
   [...(PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0]).filaments, ...custom].filter((f) => !disabled.includes(f.id));
@@ -27,29 +25,29 @@ export function renderFaces(project: CubeProject, sources: Sources, only: FaceId
 
 export function resizeProject(project: CubeProject, grid: GridConfig, sources: Sources): CubeProject {
   const { w, h } = dims(grid);
-  const faces = Object.fromEntries(FACE_IDS.map((id) => [id, resample(project.faces[id], w, h)])) as CubeProject["faces"];
-  return renderFaces({ ...project, grid, faces }, sources);
+  return renderFaces({ ...project, grid, faces: mapFaces((id) => resample(project.faces[id], w, h)) }, sources);
 }
 
 function paletteFrom(sources: Sources, k: number, available: Filament[], grid: GridConfig): Filament[] {
   const sw = 96, sh = Math.max(8, Math.round((96 * grid.rows) / grid.cols));
-  const px = FACE_IDS.flatMap((id) => (sources[id] ? labGrid(sample(sources[id]!.img, sw, sh, sources[id]!.params, 1)) : []));
+  const px = FACE_IDS.flatMap((id) => (sources[id] ? labGrid(sample(sources[id].img, sw, sh, sources[id].params, 1)) : []));
   return selectFilaments(px, k, available);
 }
 
+function keepFilaments(project: CubeProject, k: number, available: Filament[]): Filament[] {
+  const picked = matchFilaments(project.filaments.slice(0, k).map((f) => f.lab), available);
+  for (const f of available) if (picked.length < k && !picked.some((x) => x.id === f.id)) picked.push(f);
+  return picked;
+}
+
 export function refit(project: CubeProject, sources: Sources, available: Filament[], k: number): CubeProject {
-  let filaments: Filament[];
-  if (Object.keys(sources).length) filaments = paletteFrom(sources, k, available, project.grid);
-  else {
-    filaments = matchFilaments(project.filaments.slice(0, k).map((f) => f.lab), available);
-    for (const f of available) if (filaments.length < k && !filaments.some((x) => x.id === f.id)) filaments.push(f);
-  }
-  const faces = Object.fromEntries(FACE_IDS.map((id) => [id, clampMatrix(project.faces[id], k - 1)])) as CubeProject["faces"];
+  const filaments = Object.keys(sources).length ? paletteFrom(sources, k, available, project.grid) : keepFilaments(project, k, available);
+  const faces = mapFaces((id) => clampMatrix(project.faces[id], k - 1));
   return renderFaces({ ...project, filaments, faces }, sources);
 }
 
 export function paintCell(project: CubeProject, face: FaceId, row: number, col: number, brush: number, bucket: boolean): CubeProject {
   const m = project.faces[face];
-  const next = bucket ? floodFill(m, row, col, brush) : m.map((r, ri) => (ri === row ? r.map((v, ci) => (ci === col ? brush : v)) : r));
+  const next = bucket ? floodFill(m, row, col, brush) : setCell(m, row, col, brush);
   return { ...project, faces: { ...project.faces, [face]: next } };
 }

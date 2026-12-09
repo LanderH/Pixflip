@@ -1,5 +1,5 @@
 import { blank } from "@/lib/matrix";
-import { FACE_IDS, type FaceId, type FaceMatrix } from "@/types/cube";
+import { mapFaces, type FaceId, type FaceMatrix } from "@/types/cube";
 
 export interface Preset {
   name: string;
@@ -10,7 +10,7 @@ export interface Preset {
 const INVADER = ["00111100", "01111110", "11011011", "11111111", "01011010", "10100101", "10000001", "01000010"];
 type Fn = (f: number, r: number, c: number, w: number, h: number) => number;
 const each = (fn: Fn) => (w: number, h: number) =>
-  Object.fromEntries(FACE_IDS.map((id, f) => [id, blank(w, h).map((row, r) => row.map((_, c) => fn(f, r, c, w, h)))])) as Record<FaceId, FaceMatrix>;
+  mapFaces((_, f) => blank(w, h).map((row, r) => row.map((_c, c) => fn(f, r, c, w, h))));
 
 const sprite = (r: number, c: number, w: number, h: number) => INVADER[Math.floor((r / h) * 8)][Math.floor((c / w) * 8)] === "1";
 

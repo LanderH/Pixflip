@@ -1,4 +1,4 @@
-import { deltaE } from "./colorMath";
+import { deltaE2, nearest } from "./colorMath";
 import type { Filament, Lab } from "@/types/cube";
 
 /** Greedy pick of k library filaments that minimise the summed squared color distance, so rare dark outlines still win a spool. */
@@ -12,11 +12,11 @@ export function selectFilaments(px: Lab[], k: number, library: Filament[]): Fila
     library.forEach((f, fi) => {
       if (chosen.includes(f)) return;
       let cost = 0;
-      for (let i = 0; i < pts.length; i++) cost += Math.min(best[i], deltaE(pts[i], f.lab) ** 2);
+      for (let i = 0; i < pts.length; i++) cost += Math.min(best[i], deltaE2(pts[i], f.lab));
       if (cost < pickCost) { pickCost = cost; pick = fi; }
     });
     chosen.push(library[pick]);
-    for (let i = 0; i < pts.length; i++) best[i] = Math.min(best[i], deltaE(pts[i], library[pick].lab) ** 2);
+    for (let i = 0; i < pts.length; i++) best[i] = Math.min(best[i], deltaE2(pts[i], library[pick].lab));
   }
   return chosen;
 }
@@ -26,7 +26,7 @@ export function matchFilaments(centers: Lab[], library: Filament[]): Filament[] 
   return centers.map((c) => {
     const free = library.filter((f) => !used.has(f.id));
     const pool = free.length ? free : library;
-    const best = pool.reduce((a, f) => (deltaE(c, f.lab) < deltaE(c, a.lab) ? f : a), pool[0]);
+    const best = pool[nearest(c, pool.map((f) => f.lab))];
     used.add(best.id);
     return best;
   });

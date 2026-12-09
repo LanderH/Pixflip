@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CubeApi } from "@/hooks/useCubeProject";
+import { THEME } from "@/config/theme";
 import { drawCropped } from "@/lib/quantizer";
 
 export function FaceEditor({ api }: { api: CubeApi }) {
@@ -16,18 +17,15 @@ export function FaceEditor({ api }: { api: CubeApi }) {
   useEffect(() => {
     const cv = ref.current!;
     const g = cv.getContext("2d")!;
+    if (src) drawCropped(g, src.img, w * cell, h * cell, src.params);
     g.imageSmoothingEnabled = false;
-    if (src) {
-      g.imageSmoothingEnabled = true;
-      drawCropped(g, src.img, w * cell, h * cell, src.params);
-      g.imageSmoothingEnabled = false;
-    }
     m.forEach((row, ri) => row.forEach((v, ci) => {
       if (ci * cell + cell <= x0) return;
+      const left = Math.max(ci * cell, x0);
       g.fillStyle = project.filaments[v]?.hex ?? "#000";
-      g.fillRect(Math.max(ci * cell, x0), ri * cell, ci * cell + cell - Math.max(ci * cell, x0), cell);
+      g.fillRect(left, ri * cell, ci * cell + cell - left, cell);
     }));
-    g.strokeStyle = "rgba(255,106,19,0.85)";
+    g.strokeStyle = THEME.colors.accent;
     g.lineWidth = 1.5;
     for (let x = 0; x <= cols; x++) { g.beginPath(); g.moveTo(x * r * cell, 0); g.lineTo(x * r * cell, h * cell); g.stroke(); }
     for (let y = 0; y <= rows; y++) { g.beginPath(); g.moveTo(0, y * r * cell); g.lineTo(w * cell, y * r * cell); g.stroke(); }

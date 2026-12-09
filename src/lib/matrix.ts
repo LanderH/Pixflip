@@ -13,6 +13,9 @@ export function resample(m: FaceMatrix, w: number, h: number): FaceMatrix {
 export const clampMatrix = (m: FaceMatrix, max: number): FaceMatrix =>
   m.map((row) => row.map((v) => Math.min(v, max)));
 
+export const setCell = (m: FaceMatrix, row: number, col: number, v: number): FaceMatrix =>
+  m.map((r, ri) => (ri === row ? r.map((x, ci) => (ci === col ? v : x)) : r));
+
 export function floodFill(m: FaceMatrix, row: number, col: number, v: number): FaceMatrix {
   const from = m[row][col];
   if (from === v) return m;

@@ -1,7 +1,7 @@
 import type { Filament } from "@/types/cube";
 
 // Common PLA colors. lab values: CIELAB D65, precomputed with rgbToLab.
-export const FILAMENTS: Filament[] = [
+const FILAMENTS: Filament[] = [
   { id: "white", name: "White", hex: "#F5F5F2", lab: [96.46, -0.53, 1.44] },
   { id: "black", name: "Black", hex: "#141414", lab: [6.32, 0, 0] },
   { id: "grey", name: "Grey", hex: "#8A8D91", lab: [58.51, -0.29, -2.51] },
@@ -27,7 +27,6 @@ export const FILAMENTS: Filament[] = [
   { id: "maroon", name: "Maroon", hex: "#7A1F2B", lab: [27.55, 39.76, 15.81] },
 ];
 
-export const DEFAULT_FILAMENT_IDS: string[] = ["white", "black", "red", "blue"];
 
 export interface Palette {
   id: string;
@@ -103,12 +102,10 @@ const EXTENDED_NEW: Filament[] = [
 ];
 
 export const PALETTES: Palette[] = [
-  { id: "extended", name: "Extended PLA (60)", filaments: [...FILAMENTS, ...EXTENDED_NEW] },
-  { id: "basic", name: "Basic PLA (24)", filaments: FILAMENTS },
+  { id: "extended", name: `Extended PLA (${FILAMENTS.length + EXTENDED_NEW.length})`, filaments: [...FILAMENTS, ...EXTENDED_NEW] },
+  { id: "basic", name: `Basic PLA (${FILAMENTS.length})`, filaments: FILAMENTS },
   { id: "primary", name: "Primary & Neutral", filaments: FILAMENTS.filter((f) => PRIMARY_IDS.includes(f.id)) },
   { id: "pastel", name: "Pastel", filaments: PASTEL },
   { id: "earth", name: "Earth & Skin", filaments: EARTH },
 ];
 
-export const findFilament = (id: string): Filament | undefined =>
-  PALETTES.flatMap((p) => p.filaments).find((f) => f.id === id);
