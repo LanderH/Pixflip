@@ -1,7 +1,7 @@
 import { deltaE } from "./colorMath";
 import type { Filament, Lab } from "@/types/cube";
 
-/** Greedy pick of k library filaments that minimise the total color distance to the image pixels. */
+/** Greedy pick of k library filaments that minimise the summed squared color distance, so rare dark outlines still win a spool. */
 export function selectFilaments(px: Lab[], k: number, library: Filament[]): Filament[] {
   const step = Math.max(1, Math.floor(px.length / 2500));
   const pts = px.filter((_, i) => i % step === 0);
@@ -12,11 +12,11 @@ export function selectFilaments(px: Lab[], k: number, library: Filament[]): Fila
     library.forEach((f, fi) => {
       if (chosen.includes(f)) return;
       let cost = 0;
-      for (let i = 0; i < pts.length; i++) cost += Math.min(best[i], deltaE(pts[i], f.lab));
+      for (let i = 0; i < pts.length; i++) cost += Math.min(best[i], deltaE(pts[i], f.lab) ** 2);
       if (cost < pickCost) { pickCost = cost; pick = fi; }
     });
     chosen.push(library[pick]);
-    for (let i = 0; i < pts.length; i++) best[i] = Math.min(best[i], deltaE(pts[i], library[pick].lab));
+    for (let i = 0; i < pts.length; i++) best[i] = Math.min(best[i], deltaE(pts[i], library[pick].lab) ** 2);
   }
   return chosen;
 }

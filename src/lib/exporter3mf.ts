@@ -21,19 +21,14 @@ const displayColor = (hex: string) => `${hex.toUpperCase()}FF`;
 function modelXml(objects: MeshObject[], title: string): string {
   const meshes = toZUp(objects.map((o) => o.mesh));
   const assemblyId = objects.length + 2;
+  // String += instead of per-element arrays: stays flat for 1M+ triangles.
   const parts = objects.map((o, i) => {
-    const m = meshes[i];
-    const v: string[] = [];
-    for (let j = 0; j < m.vertices.length; j += 3) {
-      v.push(`<vertex x="${fmt(m.vertices[j])}" y="${fmt(m.vertices[j + 1])}" z="${fmt(m.vertices[j + 2])}"/>`);
-    }
-    const t: string[] = [];
-    for (let j = 0; j < m.triangles.length; j += 3) {
-      t.push(`<triangle v1="${m.triangles[j]}" v2="${m.triangles[j + 1]}" v3="${m.triangles[j + 2]}"/>`);
-    }
-    return `<object id="${i + 2}" name="${esc(o.name)}" type="model" pid="1" pindex="${i}">
-<mesh><vertices>${v.join("")}</vertices><triangles>${t.join("")}</triangles></mesh>
-</object>`;
+    const { vertices: v, triangles: t } = meshes[i];
+    let s = `<object id="${i + 2}" name="${esc(o.name)}" type="model" pid="1" pindex="${i}">\n<mesh><vertices>`;
+    for (let j = 0; j < v.length; j += 3) s += `<vertex x="${fmt(v[j])}" y="${fmt(v[j + 1])}" z="${fmt(v[j + 2])}"/>`;
+    s += "</vertices><triangles>";
+    for (let j = 0; j < t.length; j += 3) s += `<triangle v1="${t[j]}" v2="${t[j + 1]}" v3="${t[j + 2]}"/>`;
+    return s + "</triangles></mesh>\n</object>";
   });
   const bases = objects.map((o) => `<base name="${esc(o.name)}" displaycolor="${displayColor(o.color)}"/>`);
   const comps = objects.map((_, i) => `<component objectid="${i + 2}"/>`);
@@ -59,11 +54,11 @@ export async function export3mf(objects: MeshObject[], title: string): Promise<B
 
 export function exportStl(objects: MeshObject[]): Blob {
   const meshes = toZUp(objects.map((o) => o.mesh));
-  const out: string[] = [];
+  let out = "";
   objects.forEach((o, i) => {
     const { vertices: v, triangles: t } = meshes[i];
     const name = o.name.replace(/\s+/g, "_");
-    out.push(`solid ${name}`);
+    out += `solid ${name}\n`;
     for (let j = 0; j < t.length; j += 3) {
       const [a, b, c] = [t[j] * 3, t[j + 1] * 3, t[j + 2] * 3];
       const e1 = [v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]];
@@ -72,11 +67,11 @@ export function exportStl(objects: MeshObject[]): Blob {
       const ny = e1[2] * e2[0] - e1[0] * e2[2];
       const nz = e1[0] * e2[1] - e1[1] * e2[0];
       const len = Math.hypot(nx, ny, nz) || 1;
-      out.push(`facet normal ${fmt(nx / len)} ${fmt(ny / len)} ${fmt(nz / len)}`, "outer loop");
-      for (const k of [a, b, c]) out.push(`vertex ${fmt(v[k])} ${fmt(v[k + 1])} ${fmt(v[k + 2])}`);
-      out.push("endloop", "endfacet");
+      out += `facet normal ${fmt(nx / len)} ${fmt(ny / len)} ${fmt(nz / len)}\nouter loop\n`;
+      for (const k of [a, b, c]) out += `vertex ${fmt(v[k])} ${fmt(v[k + 1])} ${fmt(v[k + 2])}\n`;
+      out += "endloop\nendfacet\n";
     }
-    out.push(`endsolid ${name}`);
+    out += `endsolid ${name}\n`;
   });
-  return new Blob([out.join("\n") + "\n"], { type: "model/stl" });
+  return new Blob([out], { type: "model/stl" });
 }

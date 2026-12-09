@@ -48,7 +48,7 @@ export function useCubeProject() {
 
   const setImage = (img: Img) => {
     const first = Object.keys(s.sources).length === 0;
-    const k = first ? Math.max(maxColors, 8) : maxColors;
+    const k = first ? Math.max(maxColors, 10) : maxColors;
     const { grid } = s.project;
     const next = first ? { ...grid, rows: Math.min(MAX_CELLS, Math.max(1, Math.round((grid.cols * img.height) / img.width))) } : grid;
     const sources = { ...s.sources, [face]: { img, params: DEFAULT_PARAMS } };
