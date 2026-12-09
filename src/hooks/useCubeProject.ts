@@ -1,25 +1,26 @@
 "use client";
 import { useMemo, useState } from "react";
 import { PALETTES } from "@/config/filaments";
-import { MAX_CELLS } from "@/config/physical";
 import { PRESETS } from "@/config/presets";
 import { hexToLab } from "@/lib/colorMath";
 import { DEFAULT_PARAMS, type ImageParams, type Img } from "@/lib/quantizer";
 import { cubeCount, dims } from "@/lib/faceMapping";
-import { DEFAULT_GRID, availableFilaments, paintCell, refit, renderFaces, resizeProject, type Sources } from "@/lib/projectOps";
+import { DEFAULT_GRID, autoSettings, availableFilaments, paintCell, refit, renderFaces, resizeProject, type Source, type Sources } from "@/lib/projectOps";
 import type { CubeProject, FaceId, Filament, GridConfig } from "@/types/cube";
 
 export type Mode = "rotate" | "brush" | "bucket";
 const TURN: Record<FaceId, FaceId> = { front: "right", right: "back", back: "left", left: "top", top: "bottom", bottom: "front" };
 
-const fromPreset = (i: number, grid: GridConfig): CubeProject => {
+const pickById = (id: string) => PALETTES[0].filaments.find((f) => f.id === id)!;
+
+const fromPreset = (i: number, grid: GridConfig, side: Filament | null): CubeProject => {
   const p = PRESETS[i];
   const { w, h } = dims(grid);
-  return { grid, faces: p.build(w, h), filaments: p.filaments.map((id) => PALETTES[0].filaments.find((f) => f.id === id)!) };
+  return renderFaces({ grid, side, faces: p.build(w, h), filaments: p.filaments.map(pickById) }, {});
 };
 
 export function useCubeProject() {
-  const [s, setS] = useState<{ project: CubeProject; sources: Sources }>(() => ({ project: fromPreset(0, DEFAULT_GRID), sources: {} }));
+  const [s, setS] = useState<{ project: CubeProject; sources: Sources }>(() => ({ project: fromPreset(0, DEFAULT_GRID, pickById("white")), sources: {} }));
   const [face, setFace] = useState<FaceId>("front");
   const [shown, setShown] = useState<FaceId[]>(() => Array(cubeCount(DEFAULT_GRID)).fill("front"));
   const [snap, setSnap] = useState(0);
@@ -45,16 +46,26 @@ export function useCubeProject() {
     setS(({ project, sources }) => ({ sources, project: resizeProject(project, grid, sources) }));
   };
 
-  const setImage = (img: Img) => {
-    const first = Object.keys(s.sources).length === 0;
-    const k = first ? Math.max(maxColors, 10) : maxColors;
-    const { grid } = s.project;
-    const next = first ? { ...grid, rows: Math.min(MAX_CELLS, Math.max(1, Math.round((grid.cols * img.height) / img.width))) } : grid;
-    const sources = { ...s.sources, [face]: { img, params: DEFAULT_PARAMS } };
-    showAll(face, next);
-    setS(({ project }) => ({ sources, project: refit(resizeProject(project, next, {}), sources, available, k) }));
+  const fit = (sources: Sources, grid: GridConfig, k: number) => {
+    showAll(face, grid);
+    setS(({ project }) => ({ sources, project: refit(resizeProject(project, grid, {}), sources, available, k) }));
     setMax(k);
     setBrush(0);
+  };
+
+  const setImage = (img: Img) => {
+    const first = Object.keys(s.sources).length === 0;
+    const src: Source = { img, params: DEFAULT_PARAMS };
+    const sources = { ...s.sources, [face]: src };
+    const auto = first ? autoSettings(img, sources, s.project.grid, available) : { grid: s.project.grid, k: maxColors };
+    fit(sources, auto.grid, auto.k);
+  };
+
+  const autoFit = () => {
+    const cur = s.sources[face];
+    if (!cur) return;
+    const auto = autoSettings(cur.img, s.sources, s.project.grid, available);
+    fit(s.sources, auto.grid, auto.k);
   };
 
   const setParams = (patch: Partial<ImageParams>) =>
@@ -80,20 +91,26 @@ export function useCubeProject() {
     setCustom((c) => [...c, { id: `custom-${Date.now()}`, name: name || hex, hex, lab: hexToLab(hex) }]);
 
   const swapFilament = (index: number, f: Filament) =>
-    setS(({ project, sources }) => ({ sources, project: { ...project, filaments: project.filaments.map((x, i) => (i === index ? f : x)) } }));
+    setS(({ project, sources }) => {
+      const wasSide = project.side?.id === project.filaments[index].id;
+      return { sources, project: { ...project, side: wasSide ? f : project.side, filaments: project.filaments.map((x, i) => (i === index ? f : x)) } };
+    });
+
+  const setSide = (side: Filament | null) =>
+    setS(({ project, sources }) => ({ sources, project: renderFaces({ ...project, side }, sources) }));
 
   const applyCell = (id: FaceId, row: number, col: number) =>
     setS(({ project, sources }) => ({ sources, project: paintCell(project, id, row, col, brush, mode === "bucket") }));
 
   const applyPreset = (i: number) => {
-    setS(({ project }) => ({ sources: {}, project: fromPreset(i, project.grid) }));
+    setS(({ project }) => ({ sources: {}, project: fromPreset(i, project.grid, project.side) }));
     setMax(PRESETS[i].filaments.length);
     setBrush(0);
   };
 
   return {
     ...s, face, shown, snap, maxColors, brush, mode, explode, paletteId, custom, disabled, available,
-    selectFace, rotateCube, setGrid, setImage, setParams, setMaxColors, setPalette, toggleFilament, addCustom,
+    selectFace, rotateCube, setGrid, setImage, autoFit, setSide, setParams, setMaxColors, setPalette, toggleFilament, addCustom,
     swapFilament, applyCell, applyPreset, setBrush, setMode, setExplode,
   };
 }

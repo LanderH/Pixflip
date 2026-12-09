@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { X, Magnet } from "lucide-react";
+import { BRAND } from "@/config/brand";
 import { PHYSICAL } from "@/config/physical";
 import { computeBom } from "@/lib/bom";
 import { buildModel } from "@/lib/meshBuilder";
@@ -21,7 +22,7 @@ export function ExportModal({ api, onClose }: { api: CubeApi; onClose: () => voi
   const model = useMemo(() => buildModel(project), [project]);
   const bom = useMemo(() => computeBom(project, model), [project, model]);
   const [busy, setBusy] = useState(false);
-  const name = `cubytel-${cols}x${rows}-${mm}mm-r${r}`;
+  const name = `${BRAND.slug}-${cols}x${rows}-${mm}mm-r${r}`;
   const run = async (kind: "3mf" | "stl") => {
     setBusy(true);
     await new Promise((resolve) => setTimeout(resolve));

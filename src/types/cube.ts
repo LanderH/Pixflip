@@ -25,6 +25,7 @@ export interface CubeProject {
   grid: GridConfig;
   faces: Record<FaceId, FaceMatrix>;
   filaments: Filament[];
+  side: Filament | null;
 }
 
 export interface MeshData {

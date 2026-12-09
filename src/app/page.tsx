@@ -7,6 +7,7 @@ import { FaceNetSelector } from "@/components/FaceNetSelector";
 import { FaceEditor } from "@/components/FaceEditor";
 import { FilamentPanel } from "@/components/FilamentPanel";
 import { PaletteManager } from "@/components/PaletteManager";
+import { SideColor } from "@/components/SideColor";
 import { ImageControls } from "@/components/ImageControls";
 import { TopBar } from "@/components/TopBar";
 import { Section } from "@/components/ui";
@@ -24,6 +25,7 @@ export default function Page() {
           <Section title="Sides"><FaceNetSelector api={api} /></Section>
           <Section title="Layout"><FaceEditor api={api} /></Section>
           <Section title="Image"><ImageControls api={api} /></Section>
+          <Section title="Other sides"><SideColor api={api} /></Section>
           <Section title="Filaments"><FilamentPanel api={api} /></Section>
           <Section title="Palette"><PaletteManager api={api} /></Section>
         </aside>

@@ -1,4 +1,4 @@
-# Cubytel Studio
+# Pixflip Studio
 
 Web app: map images onto a 3D grid of magnetic cubes, quantize to printer filaments, export multi-color `.3MF` / `.STL`.
 
@@ -17,6 +17,8 @@ Web app: map images onto a 3D grid of magnetic cubes, quantize to printer filame
 - Model: a flat wall of `cols x rows` separate cubes (one cube thick). Every cube has 6 faces. There are 6 full images, one per `FaceId`; each is `(rows*r) x (cols*r)` indices into `project.filaments`. Cube (x,y) carries the r x r block of each image at its own position. Cubes rotate in place, so there is no mirroring.
 - World axes: +X right, +Y up, +Z toward the viewer. Wall centered at the origin in X/Y. Units: mm.
 - Face images are viewed from outside; row 0 is the top row, col 0 the left column. `faceBasis` in `faceMapping.ts` is the single source of truth for u (right), v (down) and the normal.
+- Default mode: only the front carries the image; every other face is one solid user-chosen filament (`project.side`, applied in `projectOps.applySide`). Unticking "Same color on all other sides" gives six independent images.
+- Auto settings (`autoFit.ts`, `autoSettings`) pick grid, px per cube and color count from the image; used on the first image and by the "Auto best settings" button.
 - Cube count is `cols * rows`; 6 magnets per cube.
 
 ## Layout

@@ -10,6 +10,7 @@ export const PHYSICAL = {
   chassisColor: "#d9d9d6",
 } as const;
 export const GRID_OPTIONS = { mm: [20, 25, 30], r: [1, 2, 4, 8, 12, 16] } as const;
-export const MAX_CELLS = 8;
+export const MAX_CELLS = 12;
+export const PIXEL_BUDGET = 192;
 export const MAX_FILAMENTS = 16;
 export const MIN_FILAMENTS = 2;
