@@ -1,7 +1,13 @@
 import { Brush, PaintBucket, RotateCw } from "lucide-react";
-import { PRESETS } from "@/config/presets";
+import { TEMPLATES, templateUrl, type Template } from "@/config/templates";
 import type { CubeApi } from "@/hooks/useCubeProject";
 import { Btn } from "./ui";
+
+function loadTemplate(t: Template, done: (img: HTMLImageElement) => void) {
+  const img = new Image();
+  img.onload = () => done(img);
+  img.src = templateUrl(t);
+}
 
 export function ViewToolbar({ api }: { api: CubeApi }) {
   return (
@@ -14,9 +20,9 @@ export function ViewToolbar({ api }: { api: CubeApi }) {
         <input type="range" className="!w-24" min={0} max={1} step={0.02} value={api.explode} onChange={(e) => api.setExplode(+e.target.value)} />
       </label>
       <select className="rounded border border-[var(--border)] bg-[var(--panelAlt)] px-1.5 py-1 text-xs" value=""
-        onChange={(e) => e.target.value && api.applyPreset(+e.target.value - 1)}>
-        <option value="">Presets…</option>
-        {PRESETS.map((p, i) => <option key={p.name} value={i + 1}>{p.name}</option>)}
+        onChange={(e) => e.target.value && loadTemplate(TEMPLATES[+e.target.value - 1], api.applyTemplate)}>
+        <option value="">Templates…</option>
+        {TEMPLATES.map((p, i) => <option key={p.name} value={i + 1}>{p.name}</option>)}
       </select>
     </div>
   );

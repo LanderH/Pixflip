@@ -14,20 +14,8 @@ const each = (fn: Fn) => (w: number, h: number) =>
 
 const sprite = (r: number, c: number, w: number, h: number) => INVADER[Math.floor((r / h) * 8)][Math.floor((c / w) * 8)] === "1";
 
-export const PRESETS: Preset[] = [
-  {
-    name: "Invader",
-    filaments: ["white", "black", "red", "blue"],
-    build: each((f, r, c, w, h) => (f === 0 ? (sprite(r, c, w, h) ? 2 : 1) : f === 1 ? (sprite(r, c, w, h) ? 0 : 1) : (r + c) % 2 ? 3 : 1)),
-  },
-  {
-    name: "Checker",
-    filaments: ["white", "black", "red", "blue"],
-    build: each((f, r, c) => ((r + c) % 2 ? [1, 2, 3, 0, 2, 1][f] : [0, 0, 0, 1, 3, 3][f])),
-  },
-  {
-    name: "Rainbow Bands",
-    filaments: ["red", "yellow", "green", "blue"],
-    build: each((f, r, c, w, h) => Math.floor(((r + c + f * 2) / (w + h)) * 8) % 4),
-  },
-];
+export const START: Preset = {
+  name: "Invader",
+  filaments: ["white", "black", "red", "blue"],
+  build: each((f, r, c, w, h) => (f === 0 ? (sprite(r, c, w, h) ? 2 : 1) : f === 1 ? (sprite(r, c, w, h) ? 0 : 1) : (r + c) % 2 ? 3 : 1)),
+};

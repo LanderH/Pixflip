@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { PALETTES } from "@/config/filaments";
-import { PRESETS } from "@/config/presets";
+import { START } from "@/config/presets";
 import { hexToLab } from "@/lib/colorMath";
 import { DEFAULT_PARAMS, type ImageParams, type Img } from "@/lib/quantizer";
 import { cubeCount, dims } from "@/lib/faceMapping";
@@ -13,14 +13,14 @@ const TURN: Record<FaceId, FaceId> = { front: "right", right: "back", back: "lef
 
 const pickById = (id: string) => PALETTES[0].filaments.find((f) => f.id === id)!;
 
-const fromPreset = (i: number, grid: GridConfig, side: Filament | null): CubeProject => {
-  const p = PRESETS[i];
+const fromStart = (grid: GridConfig, side: Filament | null): CubeProject => {
+  const p = START;
   const { w, h } = dims(grid);
   return renderFaces({ grid, side, faces: p.build(w, h), filaments: p.filaments.map(pickById) }, {});
 };
 
 export function useCubeProject() {
-  const [s, setS] = useState<{ project: CubeProject; sources: Sources }>(() => ({ project: fromPreset(0, DEFAULT_GRID, pickById("white")), sources: {} }));
+  const [s, setS] = useState<{ project: CubeProject; sources: Sources }>(() => ({ project: fromStart(DEFAULT_GRID, pickById("white")), sources: {} }));
   const [face, setFace] = useState<FaceId>("front");
   const [shown, setShown] = useState<FaceId[]>(() => Array(cubeCount(DEFAULT_GRID)).fill("front"));
   const [snap, setSnap] = useState(0);
@@ -46,8 +46,8 @@ export function useCubeProject() {
     setS(({ project, sources }) => ({ sources, project: resizeProject(project, grid, sources) }));
   };
 
-  const fit = (sources: Sources, grid: GridConfig, k: number) => {
-    showAll(face, grid);
+  const fit = (sources: Sources, grid: GridConfig, k: number, f: FaceId = face) => {
+    showAll(f, grid);
     setS(({ project }) => ({ sources, project: refit(resizeProject(project, grid, {}), sources, available, k) }));
     setMax(k);
     setBrush(0);
@@ -102,16 +102,17 @@ export function useCubeProject() {
   const applyCell = (id: FaceId, row: number, col: number) =>
     setS(({ project, sources }) => ({ sources, project: paintCell(project, id, row, col, brush, mode === "bucket") }));
 
-  const applyPreset = (i: number) => {
-    setS(({ project }) => ({ sources: {}, project: fromPreset(i, project.grid, project.side) }));
-    setMax(PRESETS[i].filaments.length);
-    setBrush(0);
+  const applyTemplate = (img: Img) => {
+    setFace("front");
+    const sources: Sources = { front: { img, params: DEFAULT_PARAMS } };
+    const auto = autoSettings(img, sources, s.project.grid, available);
+    fit(sources, auto.grid, auto.k, "front");
   };
 
   return {
     ...s, face, shown, snap, maxColors, brush, mode, explode, paletteId, custom, disabled, available,
     selectFace, rotateCube, setGrid, setImage, autoFit, setSide, setParams, setMaxColors, setPalette, toggleFilament, addCustom,
-    swapFilament, applyCell, applyPreset, setBrush, setMode, setExplode,
+    swapFilament, applyCell, applyTemplate, setBrush, setMode, setExplode,
   };
 }
 export type CubeApi = ReturnType<typeof useCubeProject>;
